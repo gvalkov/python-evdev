@@ -109,7 +109,7 @@ class InputDevice(EventIO, Generic[AnyStr]):
 
     __slots__ = ("path", "fd", "info", "name", "phys", "uniq", "_rawcapabilities", "version", "ff_effects_count")
 
-    def __init__(self, dev: PathLike, readonly: bool = False):
+    def __init__(self, dev: PathLike[AnyStr], readonly: bool = False):
         """
         Arguments
         ---------
