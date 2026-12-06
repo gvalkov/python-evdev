@@ -1,6 +1,6 @@
 import contextlib
 import os
-from typing import Generic, Iterator, Literal, NamedTuple, AnyStr, overload
+from typing import Generic, Iterator, Literal, NamedTuple, TypeAlias, AnyStr, overload
 
 from . import _input, ecodes, ff, util
 
@@ -9,7 +9,7 @@ try:
 except ImportError:
     from .eventio import EvdevError, EventIO
 
-PathLike = AnyStr | os.PathLike[AnyStr]
+PathLike: TypeAlias = AnyStr | os.PathLike[AnyStr]
 
 
 class AbsInfo(NamedTuple):
@@ -109,7 +109,7 @@ class InputDevice(EventIO, Generic[AnyStr]):
 
     __slots__ = ("path", "fd", "info", "name", "phys", "uniq", "_rawcapabilities", "version", "ff_effects_count")
 
-    def __init__(self, dev: PathLike[AnyStr], readonly: bool = False):
+    def __init__(self, dev: PathLike, readonly: bool = False):
         """
         Arguments
         ---------
