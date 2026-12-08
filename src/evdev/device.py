@@ -1,6 +1,6 @@
 import contextlib
 import os
-from typing import Generic, Iterator, Literal, NamedTuple, AnyStr, overload
+from typing import Generic, Iterator, Literal, NamedTuple, TypeAlias, AnyStr, overload
 
 from . import _input, ecodes, ff, util
 
@@ -9,7 +9,7 @@ try:
 except ImportError:
     from .eventio import EvdevError, EventIO
 
-PathLike = AnyStr | os.PathLike[AnyStr]
+PathLike: TypeAlias = AnyStr | os.PathLike[AnyStr]
 
 
 class AbsInfo(NamedTuple):
@@ -109,7 +109,7 @@ class InputDevice(EventIO, Generic[AnyStr]):
 
     __slots__ = ("path", "fd", "info", "name", "phys", "uniq", "_rawcapabilities", "version", "ff_effects_count")
 
-    def __init__(self, dev: PathLike, readonly: bool = False):
+    def __init__(self, dev: PathLike[AnyStr], readonly: bool = False):
         """
         Arguments
         ---------
@@ -120,7 +120,7 @@ class InputDevice(EventIO, Generic[AnyStr]):
         """
 
         #: Path to input device.
-        self.path: str | bytes = dev if not hasattr(dev, "__fspath__") else dev.__fspath__()
+        self.path: AnyStr = dev if not hasattr(dev, "__fspath__") else dev.__fspath__()
 
         try:
             # Certain operations are possible only when the device is opened in read-write mode.
