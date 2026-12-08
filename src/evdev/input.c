@@ -261,6 +261,11 @@ ioctl_EVIOCGABS(PyObject *self, PyObject *args)
     int ret = PyArg_ParseTuple(args, "ii", &fd, &ev_code);
     if (!ret) return NULL;
 
+    if (ev_code < 0 || ev_code > ABS_MAX) {
+        PyErr_SetString(PyExc_ValueError, "ev_code out of range");
+        return NULL;
+    }
+
     memset(&absinfo, 0, sizeof(absinfo));
     ret = ioctl(fd, EVIOCGABS(ev_code), &absinfo);
     if (ret == -1) {
@@ -296,6 +301,11 @@ ioctl_EVIOCSABS(PyObject *self, PyObject *args)
                                &absinfo.flat,
                                &absinfo.resolution);
     if (!ret) return NULL;
+
+    if (ev_code < 0 || ev_code > ABS_MAX) {
+        PyErr_SetString(PyExc_ValueError, "ev_code out of range");
+        return NULL;
+    }
 
     ret = ioctl(fd, EVIOCSABS(ev_code), &absinfo);
     if (ret == -1) {
