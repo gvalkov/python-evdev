@@ -40,7 +40,7 @@ class EffectBytes(bytes):
     pass
 
 
-@pytest.mark.parametrize("data", [bytes(ff.Effect()), bytes(ff.Effect()) + b"extra", EffectBytes(bytes(ff.Effect()))])
+@pytest.mark.parametrize("data", [bytes(ff.Effect()), bytes(ff.Effect()) + b"extra", EffectBytes(ff.Effect())])
 def test_upload_effect_preserves_ioctl_errors(data):
     # A complete effect must reach ioctl, including bytes subclasses and the
     # previously accepted trailing bytes. Invalid descriptors remain EBADF.
