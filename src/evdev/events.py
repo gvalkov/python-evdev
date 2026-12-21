@@ -100,6 +100,8 @@ class KeyEvent:
             self.keystate: int = KeyEvent.key_hold
         elif event.value == 1:
             self.keystate: int = KeyEvent.key_down
+        else:
+            self.keystate: int = event.value
 
         try:
             self.keycode: int = keys[event.code]
@@ -113,9 +115,9 @@ class KeyEvent:
         self.event: InputEvent = event
 
     def __str__(self) -> str:
-        try:
+        if 0 <= self.keystate <= 2:
             ks = ("up", "down", "hold")[self.keystate]
-        except IndexError:
+        else:
             ks = "unknown"
 
         msg = "key event at {:f}, {} ({}), {}"

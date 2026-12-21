@@ -25,3 +25,11 @@ def test_keyevent():
     assert k.event == e
     assert k.scancode == ecodes.KEY_A
     assert k.keycode == "KEY_A"  # :todo:
+
+
+def test_keyevent_unknown_keystate():
+    e = events.InputEvent(1036996631, 984417, ecodes.EV_KEY, ecodes.KEY_A, 3)
+    k = events.KeyEvent(e)
+
+    assert k.keystate == 3
+    assert str(k).endswith(", unknown")
