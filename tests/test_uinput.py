@@ -145,3 +145,20 @@ def test_not_a_character_device_2(stat_mock, ischr_mock, c):
 def test_not_a_character_device_3(stat_mock, ischr_mock, c):
     with pytest.raises(UInputError, match='not a character device file'):
         uinput.UInput(**c)
+
+
+def test_grab_context_ungrabs_on_exception(c):
+    with uinput.UInput(**c) as ui:
+        d = ui.device
+
+        with raises(RuntimeError):
+            with d.grab_context():
+                raise RuntimeError("boom")
+
+        # The device must have been released, so another handle can grab it.
+        other = device.InputDevice(d.path)
+        try:
+            other.grab()
+            other.ungrab()
+        finally:
+            other.close()

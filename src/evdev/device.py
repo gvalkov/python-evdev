@@ -345,8 +345,10 @@ class InputDevice(EventIO, Generic[AnyStr]):
         process will be able to receive events from the device.
         """
         self.grab()
-        yield
-        self.ungrab()
+        try:
+            yield
+        finally:
+            self.ungrab()
 
     def upload_effect(self, effect: "ff.Effect", writeback_id: bool = True) -> int:
         """
