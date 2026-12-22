@@ -317,8 +317,10 @@ ioctl_EVIOCGREP(PyObject *self, PyObject *args)
     if (!ret) return NULL;
 
     ret = ioctl(fd, EVIOCGREP, &rep);
-    if (ret == -1)
+    if (ret == -1) {
+        PyErr_SetFromErrno(PyExc_OSError);
         return NULL;
+    }
 
     return Py_BuildValue("(ii)", rep[REP_DELAY], rep[REP_PERIOD]);
 }
@@ -334,8 +336,10 @@ ioctl_EVIOCSREP(PyObject *self, PyObject *args)
     if (!ret) return NULL;
 
     ret = ioctl(fd, EVIOCSREP, &rep);
-    if (ret == -1)
+    if (ret == -1) {
+        PyErr_SetFromErrno(PyExc_OSError);
         return NULL;
+    }
 
     return Py_BuildValue("i", ret);
 }
@@ -349,8 +353,10 @@ ioctl_EVIOCGVERSION(PyObject *self, PyObject *args)
     if (!ret) return NULL;
 
     ret = ioctl(fd, EVIOCGVERSION, &res);
-    if (ret == -1)
+    if (ret == -1) {
+        PyErr_SetFromErrno(PyExc_OSError);
         return NULL;
+    }
 
     return Py_BuildValue("i", res);
 }
@@ -392,6 +398,7 @@ ioctl_EVIOCG_bits(PyObject *self, PyObject *args)
     case EV_SW:
         max = SW_MAX; break;
     default:
+        PyErr_Format(PyExc_ValueError, "unsupported event type: %d", evtype);
         return NULL;
     }
 
@@ -413,8 +420,10 @@ ioctl_EVIOCG_bits(PyObject *self, PyObject *args)
         break;
     }
 
-    if (ret == -1)
+    if (ret == -1) {
+        PyErr_SetFromErrno(PyExc_OSError);
         return NULL;
+    }
 
     PyObject* res = PyList_New(0);
     for (int i=0; i<=max; i++) {
@@ -437,8 +446,10 @@ ioctl_EVIOCGEFFECTS(PyObject *self, PyObject *args)
     if (!ret) return NULL;
 
     ret = ioctl(fd, EVIOCGEFFECTS, &res);
-    if (ret == -1)
+    if (ret == -1) {
+        PyErr_SetFromErrno(PyExc_OSError);
         return NULL;
+    }
 
     return Py_BuildValue("i", res);
 }
@@ -536,8 +547,10 @@ ioctl_EVIOCGPROP(PyObject *self, PyObject *args)
 
     ret = ioctl(fd, EVIOCGPROP(sizeof(bytes)), &bytes);
 
-    if (ret == -1)
+    if (ret == -1) {
+        PyErr_SetFromErrno(PyExc_OSError);
         return NULL;
+    }
 
     PyObject* res = PyList_New(0);
     for (int i=0; i<INPUT_PROP_MAX; i++) {
