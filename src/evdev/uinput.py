@@ -186,7 +186,14 @@ class UInput(EventIO):
         #: An :class:`InputDevice <evdev.device.InputDevice>` instance
         #: for the fake input device. ``None`` if the device cannot be
         #: opened for reading and writing.
-        self.device: InputDevice = self._find_device(self.fd)
+        self.device: InputDevice = None
+        try:
+            self.device = self._find_device(self.fd)
+        except BaseException:
+            # The caller has no object to close, so the uinput device would stay
+            # registered until the process exits.
+            self.close()
+            raise
 
     def _prepare_events(self, events: dict[int, Sequence[int]]):
         """Prepare events for passing to _uinput.enable and _uinput.setup"""

@@ -7,7 +7,7 @@ from unittest.mock import patch
 import pytest
 from pytest import raises, fixture
 
-from evdev import uinput, ecodes, device, UInputError
+from evdev import _uinput, uinput, ecodes, device, util, UInputError
 
 # -----------------------------------------------------------------------------
 uinput_options = {
@@ -49,6 +49,17 @@ def test_open_context(c):
     with uinput.UInput(**c):
         assert device_exists(*args)
     assert not device_exists(*args)
+
+
+@patch.object(_uinput, "get_sysname", side_effect=OSError())
+@patch.object(util, "list_devices", return_value=["/dev/input/event99999"])
+def test_open_device_vanishes(list_devices_mock, get_sysname_mock, c):
+    # A device that is listed but gone when it is opened makes the constructor
+    # raise. The uinput device must not stay behind.
+    with raises(FileNotFoundError):
+        uinput.UInput(**c)
+
+    assert not device_exists(c["bustype"], c["vendor"], c["product"], c["version"])
 
 
 def test_maxnamelen(c):
