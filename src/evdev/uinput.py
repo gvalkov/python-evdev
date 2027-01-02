@@ -5,7 +5,7 @@ import re
 import stat
 import time
 from collections import defaultdict
-from typing import Collection, Mapping, Sequence
+from typing import Collection, Mapping, Sequence, TypeAlias
 
 from . import _uinput, ecodes, ff, util
 from .device import InputDevice, AbsInfo
@@ -15,6 +15,10 @@ try:
     from evdev.eventio_async import EventIO
 except ImportError:
     from evdev.eventio import EventIO
+
+
+AbsCapability: TypeAlias = tuple[int, AbsInfo | Sequence[int]]
+Capabilities: TypeAlias = Mapping[int, Collection[int | AbsCapability]]
 
 
 class UInputError(Exception):
@@ -86,7 +90,7 @@ class UInput(EventIO):
 
     def __init__(
         self,
-        events: Mapping[int, Collection[int | tuple[int, AbsInfo | Sequence[int]]]] | None = None,
+        events: Capabilities | None = None,
         name: str = "py-evdev-uinput",
         vendor: int = 0x1,
         product: int = 0x1,
@@ -188,7 +192,7 @@ class UInput(EventIO):
         #: opened for reading and writing.
         self.device: InputDevice = self._find_device(self.fd)
 
-    def _prepare_events(self, events: Mapping[int, Collection[int | tuple[int, AbsInfo | Sequence[int]]]]):
+    def _prepare_events(self, events: Capabilities):
         """Prepare events for passing to _uinput.enable and _uinput.setup"""
         absinfo, prepared_events = [], []
         for etype, codes in events.items():
