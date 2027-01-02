@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from evdev import _input, device, ff
+from evdev import _input, device, ecodes, ff
 
 
 @pytest.mark.parametrize("expression", ["None", "0", "'effect'", "[]", "bytearray(64)", "memoryview(bytes(64))"])
@@ -60,3 +60,28 @@ def test_device_upload_effect_uses_complete_structure():
     assert effect.id == -1
     # No descriptor is owned by this stand-in InputDevice.
     input_device.fd = None
+
+
+@pytest.mark.parametrize(
+    "name, args",
+    [
+        ("ioctl_EVIOCGREP", ()),
+        ("ioctl_EVIOCSREP", (250, 33)),
+        ("ioctl_EVIOCGVERSION", ()),
+        ("ioctl_EVIOCG_bits", (ecodes.EV_KEY,)),
+        ("ioctl_EVIOCG_bits", (ecodes.EV_LED,)),
+        ("ioctl_EVIOCGEFFECTS", ()),
+        ("ioctl_EVIOCGPROP", ()),
+    ],
+)
+def test_ioctl_failures_raise_oserror(name, args):
+    # A failed ioctl used to return NULL without an exception set, which
+    # Python reports as SystemError.
+    with pytest.raises(OSError) as error:
+        getattr(_input, name)(-1, *args)
+    assert error.value.errno == errno.EBADF
+
+
+def test_ioctl_eviocg_bits_rejects_unsupported_event_type():
+    with pytest.raises(ValueError, match="unsupported event type"):
+        _input.ioctl_EVIOCG_bits(-1, ecodes.EV_REL)
